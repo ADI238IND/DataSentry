@@ -1,0 +1,23 @@
+"track:backend":
+  - changed-files:
+      - any-glob-to-any-file: ["backend/**"]
+
+"track:frontend":
+  - changed-files:
+      - any-glob-to-any-file: ["frontend/**"]
+
+"track:ml":
+  - changed-files:
+      - any-glob-to-any-file: ["datasentry/core/**"]
+
+"track:cli":
+  - changed-files:
+      - any-glob-to-any-file: ["datasentry/cli.py"]
+
+"tests":
+  - changed-files:
+      - any-glob-to-any-file: ["tests/**"]
+
+"ci-cd":
+  - changed-files:
+      - any-glob-to-any-file: [".github/**"]

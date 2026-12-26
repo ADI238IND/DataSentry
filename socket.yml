@@ -1,0 +1,11 @@
+version: 2
+projectIgnorePaths:
+  - "tests/**"
+  - "data/**"
+issueRules:
+  malware:
+    action: error
+  gptSecurity:
+    action: warn
+  installScripts:
+    action: warn

@@ -73,6 +73,22 @@ We organize issues to help you find the best match for your skills:
    - `feat(ml): implement Local Outlier Factor detector`
    - `fix(validator): handle empty string in regex check`
 3. **Tests**: Ensure existing tests pass (`pytest`) and add tests for newly introduced functionality.
+4. **Clean Attribution**: Do not include `Co-authored-by:` or AI/bot attribution trailers in commit messages.
+
+---
+
+## 🤖 Repository Automation & Bot Policy
+
+### Active Safe Bots & Checks (Read-Only / Comment / Label Only)
+- **DataSentry CI & Security/Lint**: Runs `pytest`, CLI checks, frontend build, **Bandit** security scanning, and **Ruff** lint checks on every PR.
+- **Only Owner Commits**: Enforces clean commit attribution on `main` and blocks `Co-authored-by:` trailers.
+- **SWOC & PR Helpers**: Auto-assign, difficulty triage, conflict detection, path-based PR labeler, first-interaction welcome, and stale-item cleanup.
+- **CodeRabbit & Socket.dev** *(GitHub Marketplace Apps)*: Automated AI PR code review and supply-chain dependency risk checks (comment-only; never push commits).
+
+### Bots & Practices to Avoid
+To keep commit history clean and avoid automated/bot attribution on `main`:
+- **GitHub Copilot Coding Agent**: Do not assign issues or PRs to Copilot Coding Agent (it creates `Co-authored-by: Copilot` commits).
+- **Auto-committing bots**: Avoid bots that push commits or co-author tags directly to branches (e.g., `all-contributors`, `release-please`, `pre-commit.ci` autofix, or auto-merged Dependabot/Renovate PRs).
 
 ---
 
