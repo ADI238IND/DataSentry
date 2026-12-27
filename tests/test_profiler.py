@@ -1,4 +1,5 @@
 from datasentry.core import profiler
+import json
 import pytest
 import pandas as pd
 from datasentry.core.profiler import DataProfiler
@@ -30,6 +31,22 @@ def test_profiler_summary(sample_dataframe):
     assert report["summary"]["column_count"] == 5
     assert report["summary"]["duplicate_rows"] == 1
     assert report["summary"]["total_missing_cells"] == 1
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        [5, 5, 5, 5],
+        [0.1] * 7,
+        [None, 3.0, 3.0, 3.0],
+    ],
+)
+def test_constant_column_skewness_is_json_serializable(values):
+    report = DataProfiler(pd.DataFrame({"numeric": values})).run_profile()
+
+    assert report["columns"]["numeric"]["skewness"] is None
+    json.dumps(report, allow_nan=False)
+
 
 def test_profiler_semantic_inference(sample_dataframe):
     profiler = DataProfiler(sample_dataframe)
