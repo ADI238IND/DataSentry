@@ -59,3 +59,47 @@ def test_validator_rejects_unknown_rule_type():
 
     assert result["success"] is False
     assert "Unsupported validation rule type" in result["results"][0]["error_message"]
+@pytest.mark.parametrize(
+    "preset, values",
+    [
+        ("phone", ["+919876543210", "9876543210"]),
+        ("ssn", ["123-45-6789", "987-65-4321"]),
+        ("postal_code", ["10001", "90210-1234"]),
+    ],
+)
+def test_validator_accepts_regex_presets(preset, values):
+    result = DataValidator(
+        pd.DataFrame({"value": values}),
+        [{"type": "regex", "column": "value", "preset": preset}],
+    ).validate()
+
+    assert result["success"] is True
+    assert result["results"][0]["violations_count"] == 0
+
+
+@pytest.mark.parametrize(
+    "preset, value",
+    [
+        ("phone", "abc123"),
+        ("ssn", "123456789"),
+        ("postal_code", "ABCDE"),
+    ],
+)
+def test_validator_rejects_invalid_preset_values(preset, value):
+    result = DataValidator(
+        pd.DataFrame({"value": [value]}),
+        [{"type": "regex", "column": "value", "preset": preset}],
+    ).validate()
+
+    assert result["success"] is False
+    assert result["results"][0]["violations_count"] == 1
+
+
+def test_validator_rejects_unknown_preset():
+    result = DataValidator(
+        pd.DataFrame({"value": ["12345"]}),
+        [{"type": "regex", "column": "value", "preset": "unknown"}],
+    ).validate()
+
+    assert result["success"] is False
+    assert "Unknown regex preset" in result["results"][0]["error_message"]

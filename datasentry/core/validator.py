@@ -1,6 +1,14 @@
 import re
 from typing import Any, Dict, List, Optional
+
 import pandas as pd
+
+
+REGEX_PRESETS = {
+    "phone": r"^\+?[1-9][0-9]{7,14}$",
+    "ssn": r"^[0-9]{3}-[0-9]{2}-[0-9]{4}$",
+    "postal_code": r"^[0-9]{5}(-[0-9]{4})?$",
+}
 
 
 class DataValidator:
@@ -106,7 +114,19 @@ class DataValidator:
                     total_failed_rules += 1
 
             elif rule_type == "regex":
-                pattern_str = rule.get("pattern", "")
+                preset = rule.get("preset")
+
+                if preset is not None:
+                    if not isinstance(preset, str) or preset not in REGEX_PRESETS:
+                        res["passed"] = False
+                        res["error_message"] = f"Unknown regex preset: {preset}"
+                        total_failed_rules += 1
+                        results.append(res)
+                        continue
+                    pattern_str = REGEX_PRESETS[preset]
+                else:
+                    pattern_str = rule.get("pattern", "")
+
                 try:
                     compiled_pattern = re.compile(pattern_str)
                 except (re.error, TypeError) as exc:
@@ -116,9 +136,13 @@ class DataValidator:
                     total_failed_rules += 1
                     results.append(res)
                     continue
+
                 non_null_series = self.df[col].dropna().astype(str)
-                match_mask = non_null_series.apply(lambda x: bool(compiled_pattern.match(x)))
+                match_mask = non_null_series.apply(
+                    lambda x: bool(compiled_pattern.match(x))
+                )
                 violations = int((~match_mask).sum())
+
                 if violations > 0:
                     res["passed"] = False
                     res["violations_count"] = violations
