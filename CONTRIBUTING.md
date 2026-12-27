@@ -81,7 +81,6 @@ We organize issues to help you find the best match for your skills:
 
 ### Active Safe Bots & Checks (Read-Only / Comment / Label Only)
 - **DataSentry CI & Security/Lint**: Runs `pytest`, CLI checks, frontend build, **Bandit** security scanning, and **Ruff** lint checks on every PR.
-- **Only Owner Commits**: Enforces clean commit attribution on `main` and blocks `Co-authored-by:` trailers.
 - **SWOC & PR Helpers**: Auto-assign, difficulty triage, conflict detection, path-based PR labeler, first-interaction welcome, and stale-item cleanup.
 - **CodeRabbit & Socket.dev** *(GitHub Marketplace Apps)*: Automated AI PR code review and supply-chain dependency risk checks (comment-only; never push commits).
 
