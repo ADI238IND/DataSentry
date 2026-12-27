@@ -1,0 +1,74 @@
+name: "Sync Issue Labels to PR"
+
+on:
+  pull_request_target:
+    types: [ opened, edited, synchronize, reopened ]
+
+permissions:
+  pull-requests: write
+  issues: read
+
+jobs:
+  sync-labels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copy labels from linked issue(s) to PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            if (!pr) return;
+
+            const text = `${pr.title || ""}\n${pr.body || ""}`;
+            const issueNumbers = new Set();
+
+            for (const match of text.matchAll(/(?:^|[\s(\[])#(\d+)\b/g)) {
+              issueNumbers.add(Number(match[1]));
+            }
+
+            if (issueNumbers.size === 0 && pr.head?.ref) {
+              const branchMatch = pr.head.ref.match(/(?:^|[-_/])(\d+)(?:[-_/]|$)/);
+              if (branchMatch) {
+                issueNumbers.add(Number(branchMatch[1]));
+              }
+            }
+
+            if (issueNumbers.size === 0) {
+              core.info("No linked issue number found in PR title, body, or branch name.");
+              return;
+            }
+
+            const existingLabels = new Set((pr.labels || []).map((l) => l.name));
+            const labelsToAdd = new Set();
+            const ignoreLabels = new Set(["stale", "wontfix", "duplicate", "invalid"]);
+
+            for (const num of issueNumbers) {
+              if (num === pr.number) continue;
+              try {
+                const { data: issue } = await github.rest.issues.get({
+                  owner,
+                  repo,
+                  issue_number: num,
+                });
+                if (issue.pull_request) continue;
+
+                for (const label of issue.labels || []) {
+                  if (!ignoreLabels.has(label.name) && !existingLabels.has(label.name)) {
+                    labelsToAdd.add(label.name);
+                  }
+                }
+              } catch (err) {
+                core.info(`Could not fetch #${num}: ${err.message}`);
+              }
+            }
+
+            if (labelsToAdd.size > 0) {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: pr.number,
+                labels: Array.from(labelsToAdd),
+              });
+              core.info(`Added labels to PR #${pr.number}: ${Array.from(labelsToAdd).join(", ")}`);
+            }
