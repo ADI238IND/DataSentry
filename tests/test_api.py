@@ -29,6 +29,16 @@ def test_api_profile_upload():
     assert data["summary"]["row_count"] == 20
 
 
+def test_api_profile_constant_column():
+    response = client.post(
+        "/api/profile",
+        files={"file": ("constant.csv", b"value\n5\n5\n5\n", "text/csv")},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["columns"]["value"]["skewness"] is None
+
+
 def test_api_validate_accepts_array_of_rules():
     rules = [{"type": "required_columns", "columns": ["id"]}]
     with open("data/sample.csv", "rb") as f:

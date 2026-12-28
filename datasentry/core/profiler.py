@@ -81,6 +81,11 @@ class DataProfiler:
             if pd.api.types.is_numeric_dtype(series) and distinct_count > 0:
                 clean_num = series.dropna()
                 if len(clean_num) > 0:
+                    skewness = None if distinct_count == 1 else 0.0
+                    if distinct_count > 1 and len(clean_num) > 2:
+                        skewness = float(stats.skew(clean_num))
+                        skewness = round(skewness, 2) if np.isfinite(skewness) else None
+
                     col_meta.update({
                         "min": float(clean_num.min()),
                         "max": float(clean_num.max()),
@@ -90,7 +95,7 @@ class DataProfiler:
                         "q25": round(float(clean_num.quantile(0.25)), 2),
                         "q75": round(float(clean_num.quantile(0.75)), 2),
                         "zeros_count": int((clean_num == 0).sum()),
-                        "skewness": round(float(stats.skew(clean_num)), 2) if len(clean_num) > 2 else 0.0,
+                        "skewness": skewness,
                     })
                     # Sample distribution buckets for charts
                     counts, bin_edges = np.histogram(clean_num, bins=10)
